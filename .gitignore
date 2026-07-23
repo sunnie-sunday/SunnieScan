@@ -1,4 +1,8 @@
+# SamplePlugin
 .vs/
 obj/
 bin/
 *.user
+
+# bash
+*.sh

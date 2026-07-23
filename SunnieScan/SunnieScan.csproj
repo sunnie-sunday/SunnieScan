@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+	<PropertyGroup>
+		<Version>1.0.0.0</Version>
+		<!-- Manifest fields -->
+		<Author>Sunnie Sunday</Author>
+		<Name>Sunnie Scan</Name>
+		<Punchline>Dumps nearby player characters to a JSON file.</Punchline>
+		<Description>
+			Scans and logs nearby player characters to a JSON file. To be used as a source with other tools to parse or import that data.
+		</Description>
+		<RepoUrl>https://github.com/sunnie-sunday/SunnieScan</RepoUrl>
+		<Tags>utility</Tags>
+		<!-- Only used for a real (non-dev) install -->
+		<IconUrl>https://raw.githubusercontent.com/sunnie-sunday/SunnieScan/main/images/icon.png</IconUrl>
+		<!-- Always a Windows x64 binary, even when run under Wine/Proton on Linux -->
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<SelfContained>false</SelfContained>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+		<RepositoryUrl>$(RepoUrl)</RepositoryUrl>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- icon.png (native 64x64, the size Dalamud's plugin installer renders it at) -->
+		<Content Include="..\images\icon.png" Link="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+		<!-- SunnieScan's pcs.json schema, at the root next to the DLL -->
+		<Content Include="..\schemas\pcs.schema.json" Link="pcs.schema.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,202 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://raw.githubusercontent.com/sunnie-sunday/SunnieScan/refs/heads/main/schemas/pcs.schema.json",
+	"title": "Sunnie Scan PCs",
+	"description": "Snapshots of nearby PlayerCharacter objects from the Sunnie Scan v1 plugin.",
+	"type": "array",
+	"items": {
+		"$ref": "#/$defs/PlayerCharacter"
+	},
+	"$defs": {
+		"PlayerCharacter": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"Name",
+				"HomeWorldId",
+				"ContentId",
+				"Kind",
+				"JobId",
+				"Level",
+				"FCTag",
+				"TitleId",
+				"TerritoryId",
+				"CurrentWorldId",
+				"TimeSeenUtc",
+				"Distance",
+				"Position",
+				"Customize",
+				"Equipment",
+				"MainhandModel"
+			],
+			"properties": {
+				"Name": {
+					"type": "string",
+					"minLength": 5,
+					"maxLength": 31,
+					"description": "The character's current display name. Legacy 1.0 characters can have up to two 15-letter names."
+				},
+				"HomeWorldId": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "The world ID of the character's home world."
+				},
+				"ContentId": {
+					"type": "integer",
+					"minimum": 18014000000000000,
+					"maximum": 18014999999999999,
+					"description": "The character's permanent, unique in-game identifier Content ID."
+				},
+				"Kind": {
+					"type": "string",
+					"const": "Pc",
+					"description": "The Dalamud ObjectKind of the observed object. Always \"Pc\" for player characters."
+				},
+				"JobId": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "The ClassJob ID of the character's current class/job."
+				},
+				"Level": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 100,
+					"description": "The character's current level for JobId."
+				},
+				"FCTag": {
+					"type": "string",
+					"description": "The character's Free Company tag, without the surrounding « » guillemets. Empty string when none or unknown."
+				},
+				"TitleId": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "The Title ID of the character's equipped title. 0 means no title."
+				},
+				"TerritoryId": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "The TerritoryType ID of the zone the character was last seen in."
+				},
+				"CurrentWorldId": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "The world ID where the character was seen - may differ from HomeWorldId (visitor)."
+				},
+				"TimeSeenUtc": {
+					"type": "string",
+					"format": "date-time",
+					"description": "UTC instant this character was observed, ISO 8601 with offset - e.g. \"2026-08-31T12:00:00.1234567+00:00\"."
+				},
+				"Distance": {
+					"type": "number",
+					"minimum": 0,
+					"description": "Distance in yalms from the local player when the character was observed, rounded to 2 decimals."
+				},
+				"Position": {
+					"type": "array",
+					"items": {
+						"type": "number"
+					},
+					"minItems": 3,
+					"maxItems": 3,
+					"description": "The character's X, Y, Z world coordinates when observed."
+				},
+				"Customize": {
+					"type": "string",
+					"description": "The character's native customize data (appearance) as a base64 string."
+				},
+				"Equipment": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": [
+						"Head",
+						"Body",
+						"Hands",
+						"Legs",
+						"Feet",
+						"Ears",
+						"Neck",
+						"Wrists",
+						"RFinger",
+						"LFinger"
+					],
+					"properties": {
+						"Head": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Body": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Hands": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Legs": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Feet": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Ears": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Neck": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"Wrists": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"RFinger": {
+							"$ref": "#/$defs/EquipmentItem"
+						},
+						"LFinger": {
+							"$ref": "#/$defs/EquipmentItem"
+						}
+					},
+					"description": "The character's visible gear model per equipment slot."
+				},
+				"MainhandModel": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 65535,
+					"description": "The model ID of the character's main hand weapon."
+				}
+			}
+		},
+		"EquipmentItem": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"Id",
+				"Variant",
+				"Stain0",
+				"Stain1"
+			],
+			"properties": {
+				"Id": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 65535,
+					"description": "The slot's gear model ID."
+				},
+				"Variant": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 255,
+					"description": "The gear model's variant."
+				},
+				"Stain0": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 255,
+					"description": "The Stain ID of the first dye channel. 0 means undyed."
+				},
+				"Stain1": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 255,
+					"description": "The Stain ID of the second dye channel. 0 means undyed."
+				}
+			}
+		}
+	}
+}
