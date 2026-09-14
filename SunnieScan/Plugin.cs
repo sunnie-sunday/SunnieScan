@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Numerics;
 using System.Text.Json;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -68,7 +67,6 @@ public sealed class Plugin : IDalamudPlugin
 
 		var territoryId = ClientState.TerritoryType;
 		var worldId = player.CurrentWorld.RowId;
-		var playerPosition = player.Position;
 
 		var configDir = PluginInterface.GetPluginConfigDirectory();
 		var outputPath = Path.Combine(configDir, "pcs.json");
@@ -78,7 +76,7 @@ public sealed class Plugin : IDalamudPlugin
 			.Where(o => o.IsValid()
 				&& o.ObjectKind == ObjectKind.Pc
 				&& !string.IsNullOrEmpty(o.Name.TextValue))
-			.Select(o => BuildPcEntry((ICharacter)o, territoryId, worldId, playerPosition))
+			.Select(o => BuildPcEntry((ICharacter)o, territoryId, worldId))
 			.Where(pc => pc.ContentId != 0 && !scannedIds.Contains(pc.ContentId))
 			.ToList();
 
@@ -100,7 +98,7 @@ public sealed class Plugin : IDalamudPlugin
 			newCount++;
 		}
 
-		var combined = byId.Values.OrderBy(n => n.Distance).ToList();
+		var combined = byId.Values.OrderBy(n => n.ContentId).ToList();
 
 		var scannedIdsList = scannedIds.OrderBy(id => id).ToList();
 		WriteFileAtomic(outputPath, JsonSerializer.Serialize(combined, IndentedJson));
@@ -148,71 +146,37 @@ public sealed class Plugin : IDalamudPlugin
 		Framework.Update -= OnFrameworkUpdate;
 	}
 
-	private static unsafe PcEntry BuildPcEntry(
-		ICharacter character, uint territoryId, uint worldId, Vector3 playerPosition)
+	private static unsafe PcEntry BuildPcEntry(ICharacter character, uint territoryId, uint worldId)
 	{
 		var native = (NativeCharacter*)character.Address;
 		var homeWorld = native->HomeWorld;
 		var contentId = native->ContentId;
 		var titleId = native->TitleId;
-		var position = character.Position;
-
-		var equipment = new Dictionary<string, EquipmentItem>();
-		var equipSlots = native->DrawData.EquipmentModelIds;
-		for (var i = 0; i < EquipmentSlotNames.Length && i < equipSlots.Length; i++)
-		{
-			var slot = equipSlots[i];
-			equipment[EquipmentSlotNames[i]] = new EquipmentItem(
-				Id: slot.Id,
-				Variant: slot.Variant,
-				Stain0: slot.Stain0,
-				Stain1: slot.Stain1);
-		}
-
-		var weaponData = native->DrawData.WeaponData[(int)DrawDataContainer.WeaponSlot.MainHand];
-		var mainhandModel = weaponData.ModelId.Id;
 
 		return new PcEntry(
+			ContentId: contentId,
 			Name: character.Name.TextValue,
 			HomeWorldId: homeWorld,
-			ContentId: contentId,
-			Kind: character.ObjectKind.ToString(),
+			CurrentWorldId: worldId,
+			TerritoryId: territoryId,
 			JobId: character.ClassJob.RowId,
 			Level: character.Level,
 			FCTag: character.CompanyTag.TextValue,
-			TitleId: titleId,
-			TerritoryId: territoryId,
-			CurrentWorldId: worldId,
-			TimeSeenUtc: DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffffffzzz"),
-			Distance: MathF.Round(Vector3.Distance(playerPosition, position), 2),
-			Position: [position.X, position.Y, position.Z],
-			Customize: character.Customize.ToArray(),
-			Equipment: equipment,
-			MainhandModel: mainhandModel);
+			Gender: character.Customize[(int)CustomizeIndex.Gender] == 1 ? "F" : "M",
+			TimeSeenUtc: DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
+			TitleId: titleId);
 	}
 
-	private static readonly string[] EquipmentSlotNames =
-	{
-		"Head", "Body", "Hands", "Legs", "Feet", "Ears", "Neck", "Wrists", "RFinger", "LFinger",
-	};
-
 	private sealed record PcEntry(
+		ulong ContentId,
 		string Name,
 		uint HomeWorldId,
-		ulong ContentId,
-		string Kind,
+		uint CurrentWorldId,
+		uint TerritoryId,
 		uint JobId,
 		byte Level,
 		string FCTag,
-		ushort TitleId,
-		uint TerritoryId,
-		uint CurrentWorldId,
+		string Gender,
 		string TimeSeenUtc,
-		float Distance,
-		float[] Position,
-		byte[] Customize,
-		Dictionary<string, EquipmentItem> Equipment,
-		ushort MainhandModel);
-
-	private sealed record EquipmentItem(ushort Id, byte Variant, byte Stain0, byte Stain1);
+		ushort TitleId);
 }
