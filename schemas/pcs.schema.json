@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://raw.githubusercontent.com/sunnie-sunday/SunnieScan/refs/heads/main/schemas/pcs.schema.json",
 	"title": "Sunnie Scan PCs",
-	"description": "Snapshots of nearby PlayerCharacter objects from the Sunnie Scan v2 plugin.",
+	"description": "Snapshots of nearby PlayerCharacter objects from the Sunnie Scan v3 plugin.",
 	"type": "array",
 	"items": {
 		"$ref": "#/$defs/PlayerCharacter"
@@ -20,7 +20,7 @@
 				"JobId",
 				"Level",
 				"FCTag",
-				"Gender",
+				"Customize",
 				"TimeSeenUtc",
 				"TitleId"
 			],
@@ -67,13 +67,9 @@
 					"type": "string",
 					"description": "The character's Free Company tag, without the surrounding « » guillemets. Empty string when none or unknown."
 				},
-				"Gender": {
+				"Customize": {
 					"type": "string",
-					"enum": [
-						"F",
-						"M"
-					],
-					"description": "The character's sex from its customize data: \"F\" female, \"M\" male."
+					"description": "The character's native customize data (appearance) as a base64 string."
 				},
 				"TimeSeenUtc": {
 					"type": "string",

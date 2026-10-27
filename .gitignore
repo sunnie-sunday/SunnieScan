@@ -4,5 +4,8 @@ obj/
 bin/
 *.user
 
+# md2html
+*.html
+
 # bash
 *.sh

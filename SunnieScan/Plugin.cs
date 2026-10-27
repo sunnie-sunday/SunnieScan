@@ -98,7 +98,7 @@ public sealed class Plugin : IDalamudPlugin
 			newCount++;
 		}
 
-		var combined = byId.Values.OrderBy(n => n.ContentId).ToList();
+		var combined = byId.Values.OrderBy(n => n.TimeSeenUtc).ToList();
 
 		var scannedIdsList = scannedIds.OrderBy(id => id).ToList();
 		WriteFileAtomic(outputPath, JsonSerializer.Serialize(combined, IndentedJson));
@@ -162,7 +162,7 @@ public sealed class Plugin : IDalamudPlugin
 			JobId: character.ClassJob.RowId,
 			Level: character.Level,
 			FCTag: character.CompanyTag.TextValue,
-			Gender: character.Customize[(int)CustomizeIndex.Gender] == 1 ? "F" : "M",
+			Customize: character.Customize.ToArray(),
 			TimeSeenUtc: DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
 			TitleId: titleId);
 	}
@@ -176,7 +176,7 @@ public sealed class Plugin : IDalamudPlugin
 		uint JobId,
 		byte Level,
 		string FCTag,
-		string Gender,
+		byte[] Customize,
 		string TimeSeenUtc,
 		ushort TitleId);
 }
